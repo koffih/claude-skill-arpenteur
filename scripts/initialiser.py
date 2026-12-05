@@ -5,7 +5,11 @@ Usage :
   python3 initialiser.py <dossier_cible> --nom "Nom" --site exemple.com --serveur ALIAS_SSH \
       --explication "ce que fait le business, en une proposition" [--gerant "Prenom"] \
       [--depot /chemin/du/depot/sur/le/serveur] [--langue francais] \
-      [--etape-3 "Recrutement des prestataires"] [--etape-4 "Programme de partenaires"]
+      [--etape-3 "Recrutement des prestataires"] [--etape-4 "Programme de partenaires"] \
+      [--dossiers-locaux "~/projet ~/moissonneur"] [--profil standard|profond]
+
+Profils de plancher par chapitre : standard (5 000 mots, 25 URL, 4 recherches) ; profond (10 000 mots, 40 URL,
+7 recherches, 15 000 mots pour le pilotage et la feuille de route), pour un livre de plusieurs centaines de pages.
 
 Ecrit dans le dossier cible (cree s'il n'existe pas, refuse s'il contient deja plan.md ou strategie.json) :
   plan.md, strategie.json, AUTONOMOUS_PROGRESS.md, .gitignore, scripts/ (verifier, perplexity, assembleur),
@@ -23,15 +27,37 @@ import sys
 
 ICI = pathlib.Path(__file__).resolve().parent
 MODELES = ICI.parent / "modeles"
-SCRIPTS = ["verifier.py", "perplexity.sh", "assembler_livre.py"]
+SCRIPTS = ["verifier.py", "perplexity.sh", "assembler_livre.py", "github_inventaire.py"]
 DOSSIERS = ["chapitres", "recherche", "livre/parties", "gabarits/offre", "gabarits/partenaires",
-            "connaissances", "contenus/exemples"]
+            "connaissances", "contenus/exemples", "livre/edition"]
+PROFILS = {
+    "standard": {"plancher": {"mots": 5000, "sources": 25, "recherches": 4}, "plancher_chapitres": {}},
+    "profond": {"plancher": {"mots": 10000, "sources": 40, "recherches": 7},
+                "plancher_chapitres": {"13": {"mots": 15000}, "14": {"mots": 15000}}},
+}
+EXIGENCES = [
+    {"chapitre": "01", "chemin": "connaissances/github.csv", "lignes_jugees": 60},
+    {"chapitre": "05", "chemin": "gabarits/offre", "fichiers": 6},
+    {"chapitre": "06", "chemin": "gabarits/partenaires", "fichiers": 6},
+    {"chapitre": "08", "chemin": "connaissances/sources.csv", "lignes": 150},
+    {"chapitre": "09", "chemin": "contenus/exemples", "fichiers": 30},
+]
+N_CHAPITRES = 15
 INTERDITS = ("\u2014", "\u2013")
 
 
 def slug(texte):
     s = re.sub(r"[^a-z0-9]+", "-", texte.lower()).strip("-")
     return s or "business"
+
+
+def plancher_texte(profil):
+    p = profil["plancher"]
+    t = f"au moins {p['mots']} mots, {p['sources']} URL de sources distinctes, {p['recherches']} recherches brutes " \
+        f"dans recherche/<NN>/ (fichiers .json produits par scripts/perplexity.sh)"
+    for num, v in sorted(profil["plancher_chapitres"].items()):
+        t += f" ; chapitre {num} : {v.get('mots', p['mots'])} mots"
+    return t
 
 
 def main():
@@ -46,6 +72,8 @@ def main():
     p.add_argument("--langue", default="francais")
     p.add_argument("--etape-3", default="Cote offre : recrutement des prestataires ou des fournisseurs")
     p.add_argument("--etape-4", default="Programme de partenaires qui alimentent l'offre")
+    p.add_argument("--dossiers-locaux", default="aucun", help="dossiers de cette machine lus en lecture seule")
+    p.add_argument("--profil", choices=sorted(PROFILS), default="standard")
     a = p.parse_args()
 
     for valeur in vars(a).values():
@@ -61,6 +89,7 @@ def main():
     valeurs = {"NOM": a.nom, "SITE": a.site, "SERVEUR": a.serveur, "EXPLICATION": a.explication,
                "GERANT": a.gerant, "CHEMIN_DEPOT": a.depot, "LANGUE": a.langue,
                "ETAPE_3": a.etape_3, "ETAPE_4": a.etape_4, "LIVRE": livre,
+               "DOSSIERS_LOCAUX": a.dossiers_locaux, "PLANCHER": plancher_texte(PROFILS[a.profil]),
                "DATE": datetime.date.today().isoformat()}
 
     def remplir(texte):
@@ -92,12 +121,12 @@ def main():
 
     config = {"nom": a.nom, "site": a.site, "serveur": a.serveur, "explication": a.explication,
               "gerant": a.gerant, "titre_livre": f"Strategie globale de {a.nom}", "livre": livre,
-              "chapitres": 13, "plancher": {"mots": 5000, "sources": 25, "recherches": 4},
+              "chapitres": N_CHAPITRES, "profil": a.profil, **PROFILS[a.profil], "exigences": EXIGENCES,
               "hors_plancher": [], "cree_le": valeurs["DATE"]}
     (cible / "strategie.json").write_text(json.dumps(config, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"squelette cree dans {cible}")
     print(f"livre attendu : {livre}")
-    print("suite : relire plan.md avec le proprietaire (etapes 3 et 4 surtout), git init, puis lancer les sessions")
+    print("suite : relire plan.md avec le proprietaire (etapes 4 et 5 surtout), git init, puis lancer les sessions")
 
 
 if __name__ == "__main__":

@@ -14,6 +14,15 @@ cette methode (plateforme d'aide a domicile, treize chapitres en une nuit, decem
 - **Les fichiers SQLite ouverts « en lecture » creent des fichiers -shm et -wal** a cote de la base. Ouvrir avec
   `file:<chemin>?mode=ro&immutable=1` (URI) pour ne rien creer.
 
+## Moissonneurs et dossiers locaux
+
+- **Le business ne vit pas tout entier sur son serveur.** Les moissonneurs, pipelines et minuteries qui
+  l'alimentent tournent souvent sur une autre machine (celle du proprietaire). L'inventaire lit aussi ces dossiers
+  (parametre `--dossiers-locaux`), sinon la strategie propose de construire ce qui existe deja.
+- **Une minuterie active n'est pas une source fraiche.** Noter pour chaque moissonneur la date de ses donnees
+  d'entree (registres, fichiers telecharges) et pas seulement celle de son dernier passage : une chaine peut
+  tourner toutes les heures sur des fichiers figes depuis des semaines.
+
 ## Recherches Perplexity
 
 - **Une question longue et precise vaut mieux que trois courtes** : dire la date, les pays, les noms deja connus,
@@ -26,6 +35,12 @@ cette methode (plateforme d'aide a domicile, treize chapitres en une nuit, decem
   (`ps -o pid,etime,comm`, jamais `pgrep -af`).
 - **Les fichiers bruts peuvent contenir des chaines qui ressemblent a des secrets** (jetons dans des URL de sites
   tiers) : `recherche/*/brut/` est ignore par git et le verificateur ne lit que .md et .json.
+
+## GitHub
+
+- **La recherche de GitHub exige tous les mots** : « unified inbox self-hosted » rend zero depot quand
+  « unified inbox » en rend dix. Requetes de 1 a 3 mots, ou `topic:<sujet>`.
+- **Les etoiles ne disent pas l'etat** : regarder la date du dernier commit et la licence avant de juger.
 
 ## Sources
 

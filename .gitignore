@@ -1,0 +1,4 @@
+.pytest_cache/
+__pycache__/
+SANITIZATION_REPORT.md
+.UNREADABLE_FILES.txt

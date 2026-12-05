@@ -6,25 +6,32 @@ left to people.
 
 The *arpenteur* (surveyor) measures the land before anyone builds: the skill first reads what really
 exists (the product on its server, read-only, and the owner's reusable tools), then researches the
-market with a capped, serial Perplexity script, then writes fourteen steps:
+market with a capped, serial Perplexity script and the open source landscape with `gh search`, then
+writes seventeen steps:
 
-0. inventory of what exists and of reusable harnesses
-1. market and positioning
-2. legal frame of prospecting and personal data
-3. supply side (adapted to the business)
-4. supply partners (adapted to the business)
-5. demand and institutional partnerships
-6. unified inbox and automatic follow-up
-7. knowledge base
-8. content and six social networks
-9. SEO and AI answer engines
-10. paid advertising
-11. management by the operator
-12. execution roadmap
-13. assembled book and decisions annex
+0. inventory of what exists, of the harvesters that feed it and of reusable harnesses
+1. open source library: GitHub repositories to reuse, adapt or take apart, with a verdict each
+2. market and positioning
+3. legal frame of prospecting, contact forms and personal data
+4. supply side (adapted to the business)
+5. supply partners (adapted to the business)
+6. demand and institutional partnerships
+7. unified inbox and multichannel contact (browser agents for contact forms, social networks)
+8. knowledge base and RAG
+9. content, video and six social networks
+10. SEO and AI answer engines
+11. paid advertising
+12. architecture of autonomous agents
+13. management by the operator
+14. execution roadmap
+15. assembled book and decisions annex
+16. Word and PDF edition (with the `dossier` skill when installed)
+
+Two profiles: `standard` (5 000 words, 25 URLs, 4 searches per chapter) and `profond` (10 000, 40, 7),
+for a book of several hundred pages.
 
 Every chapter is held by a floor a machine decides (`scripts/verifier.py`): words, distinct source
-URLs, raw research files, no forbidden typography, no secret pattern. Nothing is ever sent outside
+URLs, raw research files, required files per step, no forbidden typography, no secret pattern. Nothing is ever sent outside
 and servers are only read.
 
 ## Install

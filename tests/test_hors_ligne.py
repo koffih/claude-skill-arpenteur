@@ -86,7 +86,7 @@ with tempfile.TemporaryDirectory() as tmp:
     (projet / "strategie.json").write_text(json.dumps(config), encoding="utf-8")
 
     # 3. assembleur
-    for n in range(1, 13):
+    for n in range(1, 15):
         (projet / "chapitres" / f"{n:02d}-chapitre.md").write_text(
             chapitre(str(n), f"Chapitre {n}", 50, 2) + f"\nVoir https://commun.example/page et https://www.commun.example/page/\n",
             encoding="utf-8")
@@ -98,7 +98,7 @@ with tempfile.TemporaryDirectory() as tmp:
     livre = projet / config["livre"]
     verifier("assembleur ecrit le livre", r.returncode == 0 and livre.exists(), r.stdout + r.stderr)
     contenu = livre.read_text(encoding="utf-8") if livre.exists() else ""
-    verifier("livre : 13 chapitres", all(f"\n## {n}. " in contenu for n in ["0"] + [str(i) for i in range(1, 13)]))
+    verifier("livre : 15 chapitres", all(f"\n## {n}. " in contenu for n in ["0"] + [str(i) for i in range(1, 15)]))
     verifier("livre : decisions presentes", "Decisions a prendre" in contenu)
     verifier("livre : adresse commune dedoublonnee", contenu.count("- https://commun.example/page") + contenu.count("- https://www.commun.example/page") == 1)
     verifier("livre : titre du business", contenu.startswith("# Strategie globale de Essai Co"))
@@ -107,7 +107,7 @@ with tempfile.TemporaryDirectory() as tmp:
     livre.write_text(contenu + "\nretouche\n", encoding="utf-8")
     r = lancer(a + ["--controle"], projet)
     verifier("controle d'un livre retouche : echec", r.returncode == 1 and "pas a jour" in r.stdout)
-    (projet / "chapitres" / "12-chapitre.md").unlink()
+    (projet / "chapitres" / "14-chapitre.md").unlink()
     r = lancer(a, projet)
     verifier("chapitre manquant : echec", r.returncode != 0)
 
@@ -132,6 +132,68 @@ with tempfile.TemporaryDirectory() as tmp:
     verifier("aucune recherche ecrite sans appel", not (projet / "recherche" / "03" / "essai.json").exists())
     source = (SCRIPTS / "perplexity.sh").read_text(encoding="utf-8")
     verifier("la cle ne passe pas en argument de curl", '-H "Authorization: Bearer $PERPLEXITY_API_KEY"' not in source)
+
+    # 5. inventaire GitHub (faux gh, sans reseau) et exigences de fichiers
+    faux_gh = pathlib.Path(tmp) / "gh"
+    faux_gh.write_text("#!/bin/sh\ncat <<'J'\n" + json.dumps([
+        {"fullName": "a/mail", "url": "https://github.com/a/mail", "stargazersCount": 900,
+         "license": {"key": "mit"}, "pushedAt": "2026-11-30T00:00:00Z", "description": "inbox \u2014 partagee"},
+        {"fullName": "b/crm", "url": "https://github.com/b/crm", "stargazersCount": 400,
+         "license": {"key": "agpl-3.0"}, "pushedAt": "2026-10-01T00:00:00Z", "description": "crm"},
+        {"fullName": "c/petit", "url": "https://github.com/c/petit", "stargazersCount": 3,
+         "license": None, "pushedAt": "2026-10-01T00:00:00Z", "description": "trop petit"}]) + "\nJ\n",
+        encoding="utf-8")
+    faux_gh.chmod(0o755)
+    g = [sys.executable, "scripts/github_inventaire.py", "01", "inbox", "--gh", str(faux_gh)]
+    r = lancer(g, projet)
+    gcsv = projet / "connaissances" / "github.csv"
+    lignes = gcsv.read_text(encoding="utf-8").splitlines() if gcsv.exists() else []
+    verifier("github : depots ajoutes sous le seuil d'etoiles exclus", r.returncode == 0 and len(lignes) == 3,
+             r.stdout + r.stderr)
+    verifier("github : licence copyleft marquee non permissive", any(l.startswith("b/crm") and ",non," in l for l in lignes))
+    verifier("github : tiret cadratin des descriptions remplace", "\u2014" not in gcsv.read_text(encoding="utf-8"))
+    r = lancer(g, projet)
+    verifier("github : pas de doublon au second passage",
+             len(gcsv.read_text(encoding="utf-8").splitlines()) == 3)
+    verifier("github : reponse brute hors du compte des recherches",
+             (projet / "recherche" / "01" / "github" / "inbox.json").exists()
+             and not list((projet / "recherche" / "01").glob("*.json")))
+    cfg = dict(config, exigences=[{"chapitre": "01", "chemin": "connaissances/github.csv", "lignes_jugees": 2},
+                                  {"chapitre": "05", "chemin": "gabarits/offre", "fichiers": 6}])
+    (projet / "strategie.json").write_text(json.dumps(cfg), encoding="utf-8")
+    for n in range(1, 15):
+        (projet / "chapitres" / f"{n:02d}-chapitre.md").unlink(missing_ok=True)
+    (projet / "chapitres" / "01-bibliotheque.md").write_text(chapitre("1", "Bibliotheque", 10, 1), encoding="utf-8")
+    hors = dict(cfg, hors_plancher=["00", "01"])
+    (projet / "strategie.json").write_text(json.dumps(hors), encoding="utf-8")
+    r = lancer(v, projet)
+    verifier("exigence : depots non juges refuses", r.returncode == 1 and "lignes jugees" in r.stdout, r.stdout)
+    verifier("exigence d'un chapitre absent non controlee", "gabarits/offre" not in r.stdout)
+    texte_csv = gcsv.read_text(encoding="utf-8").replace(",,\n", ",adapter,boite partagee\n")
+    gcsv.write_text(texte_csv, encoding="utf-8")
+    r = lancer(v, projet)
+    verifier("exigence : depots juges acceptes", r.returncode == 0, r.stdout)
+    r = lancer([sys.executable, "scripts/github_inventaire.py", "--bilan"], projet)
+    verifier("github : bilan compte les verdicts", r.returncode == 0 and "2 juges" in r.stdout, r.stdout)
+    prof = dict(hors, plancher_chapitres={"02": {"mots": 9000}})
+    (projet / "strategie.json").write_text(json.dumps(prof), encoding="utf-8")
+    (projet / "chapitres" / "02-marche.md").write_text(chapitre("2", "Marche", 5200, 26), encoding="utf-8")
+    (projet / "recherche" / "02").mkdir(parents=True, exist_ok=True)
+    for i in range(4):
+        (projet / "recherche" / "02" / f"r{i}.json").write_text("{}", encoding="utf-8")
+    r = lancer(v, projet)
+    verifier("plancher propre a un chapitre", r.returncode == 1 and "02-marche.md" in r.stdout and "< 9000" in r.stdout,
+             r.stdout)
+
+    # 6. profil profond
+    profond = pathlib.Path(tmp) / "profond"
+    r = lancer(init[:2] + [str(profond)] + init[3:] + ["--profil", "profond", "--dossiers-locaux", "~/x ~/y"], tmp)
+    cp = json.loads((profond / "strategie.json").read_text(encoding="utf-8")) if r.returncode == 0 else {}
+    verifier("profil profond : planchers releves", cp.get("plancher", {}).get("mots") == 10000
+             and cp.get("plancher_chapitres", {}).get("13", {}).get("mots") == 15000, r.stderr)
+    pp = (profond / "plan.md").read_text(encoding="utf-8") if r.returncode == 0 else ""
+    verifier("profil profond : plan dit le plancher et les dossiers locaux", "10000 mots" in pp and "~/x ~/y" in pp)
+    verifier("quinze chapitres annonces", cp.get("chapitres") == 15 and "14. **Feuille de route" in pp)
 
 print()
 print(f"{len(echecs)} echec(s)")
