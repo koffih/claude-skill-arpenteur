@@ -21,7 +21,7 @@ un chapitre a moitie ecrit ne passe pas le plancher, et la session suivante perd
 8. **Commit** de l'etape, puis **commit du journal** (tableau des etapes avec mots, URL, recherches, commit ;
    section « Fait » ; prochaine action logique ; problemes connus ; tests). Supprimer le dossier de travail.
 
-## Le squelette commun des chapitres 00 a 14
+## Le squelette commun des chapitres 00 a 18
 
 1. Constat : ce qui existe, verifie, avec la date et la commande ou la table.
 2. Recherche : une section par recherche, qui dit ce que disent les sources, avec leurs URL, et ce qui reste
@@ -37,26 +37,33 @@ un chapitre a moitie ecrit ne passe pas le plancher, et la session suivante perd
 
 | Etape | Question a laquelle le chapitre repond | Recherches typiques |
 |---|---|---|
-| 0 Inventaire | Qu'est-ce qui existe deja (dans le business, ses moissonneurs et chez le proprietaire) et que peut-on reprendre ? | outils open source manquants ; etat de l'art des pieces que le proprietaire n'a pas |
-| 1 Bibliotheque | Quels depots GitHub reprendre, adapter ou desosser, chantier par chantier, et sous quelle licence ? | `scripts/github_inventaire.py` (au moins vingt requetes courtes de 1 a 3 mots, ou `topic:<sujet>`) ; deux ou trois recherches Perplexity sur les comparatifs d'outils et les licences |
-| 2 Marche | Ou lancer, contre qui, pour qui, a quel prix ? | concurrents ; taille et prix par marche ; cibles ; reglementation du metier |
-| 3 Cadre legal | Qu'a-t-on le droit d'envoyer, a qui, par quel canal, et que garder combien de temps ? | une recherche par groupe de pays ; pays d'envoi ; formulaires de contact et reseaux sociaux ; messagerie et SMS ; robots.txt et conditions des sites |
-| 4 Offre | Comment trouver, selectionner et garder ceux qui fournissent le service ? | canaux par groupe de pays ; selection a grande echelle ; volumes et entonnoirs publies ; relances |
-| 5 Partenaires d'offre | Quel partenaire alimente l'offre, que gagne-t-il, que lui offrir ? | attentes des partenaires ; argumentaire chiffre ; enrichissement avant contact ; sequences et delivrabilite ; annuaires officiels |
-| 6 Demande | Qui paie, qui prescrit, comment les atteindre ? | une recherche par grand segment de clients ou de prescripteurs ; acquisition B2B de plateformes comparables |
-| 7 Messagerie | Comment joindre chacun par le bon canal, tout recevoir dans une file et repondre sans rien laisser tomber ? | boites partagees open source ; agents navigateurs pour les formulaires ; API des messageries et des reseaux ; tri automatique ; hebergement |
-| 8 Connaissances | Quel savoir de reference nourrit le contenu et les reponses, et a-t-on le droit de l'utiliser ? | une recherche par grande famille de sources ; licences ; RAG |
-| 9 Contenu | Quoi publier, ou, a quel rythme, produit comment (texte, carrousel, video, voix) ? | usages des reseaux par marche ; formats qui marchent ; production video et voix par IA ; outils de planification |
-| 10 SEO et IA | Comment etre trouve par Google et cite par les moteurs d'IA ? | mots cles reels ; regles de Google sur les pages en serie ; donnees structurees ; robots des moteurs d'IA ; mesure |
-| 11 Publicite | Faut-il payer, ou, combien, et quand arreter ? | couts par reseau et par marche ; regles publicitaires du secteur ; mesure sans balise |
-| 12 Agents | Quels agents font tourner l'entreprise, avec quelles boucles, quels garde-fous et quelles sondes ? | architectures multi-agents en production ; orchestration ; couts des modeles ; modes d'echec des boucles autonomes |
-| 13 Pilotage | Que fait la machine seule, que tranche le gerant, comment le voit-il ? | tableaux de bord ; rituels ; budgets d'IA ; organisation qui grandit |
-| 14 Feuille de route | Dans quel ordre tout faire, avec quels criteres de fin ? | methodes de feuille de route ; lancement des places de marche ; echecs comparables (pre-mortem) ; assurances et paiements |
-| 15 Livre | Le tout, lisible par le proprietaire en une heure (synthese) et utilisable (decisions) | aucune recherche payante |
-| 16 Edition | Le livre en Word et en PDF, beau et lisible | aucune recherche ; skill `dossier` s'il est installe |
+| 0 Inventaire | Qu'est-ce qui existe deja (dans le business, ses moissonneurs, ses taches de nuit et chez le proprietaire) et que peut-on reprendre ? | outils open source manquants ; etat de l'art des pieces que le proprietaire n'a pas |
+| 1 Arbre | Quelles sont toutes les branches de la vie d'un produit web, et ou en est ce produit sur chacune ? | cadres de reference du marketing et de la croissance ; listes de controle de lancement et d'exploitation ; ce que font les meilleurs produits comparables |
+| 2 Bibliotheque | Quels depots GitHub reprendre, adapter ou desosser, branche par branche, et sous quelle licence ? | `scripts/github_inventaire.py` (au moins vingt-cinq requetes courtes de 1 a 3 mots, ou `topic:<sujet>`) ; deux ou trois recherches Perplexity sur les comparatifs d'outils et les licences |
+| 3 Marche | Ou lancer, contre qui, pour qui, a quel prix ? | concurrents ; taille et prix par marche ; cibles ; reglementation du metier |
+| 4 Cadre legal | Qu'a-t-on le droit d'envoyer, a qui, par quel canal, que garder combien de temps, et que peut-on reprendre comme contenu ? | une recherche par groupe de pays ; pays d'envoi ; formulaires et reseaux sociaux ; droit d'auteur et contenu genere ; robots.txt et conditions des sites |
+| 5 Offre | Comment trouver, selectionner et garder ceux qui fournissent le service ? | canaux par groupe de pays ; selection a grande echelle ; volumes et entonnoirs publies ; relances |
+| 6 Partenaires d'offre | Quel partenaire alimente l'offre, que gagne-t-il, que lui offrir ? | attentes des partenaires ; argumentaire chiffre ; enrichissement avant contact ; sequences et delivrabilite ; annuaires officiels |
+| 7 Demande | Qui paie, qui prescrit, comment les atteindre ? | une recherche par grand segment de clients ou de prescripteurs ; acquisition B2B de plateformes comparables |
+| 8 Marketing et croissance | Quelle marque, quelles boucles de croissance, quels relais (parrainage, influence, presse, communaute, avis) ? | boucles de croissance de produits comparables ; programmes de parrainage ; relations presse automatisees ; marketing du cycle de vie |
+| 9 Messagerie | Comment joindre chacun par le bon canal, tout recevoir dans une file et repondre sans rien laisser tomber ? | boites partagees open source ; agents navigateurs pour les formulaires ; API des messageries et des reseaux ; tri automatique ; hebergement |
+| 10 Connaissances | Quel savoir de reference (livres, cours, videos, donnees) nourrit le contenu et les reponses, et a-t-on le droit de l'utiliser ? | une recherche par grande famille de sources ; licences ; RAG |
+| 11 Usine a contenus | Quoi publier, sur chaque reseau un par un, a quel rythme, produit comment a partir des livres et des contenus trouves ? | usages de chaque reseau par marche ; API de publication et limites ; formats qui marchent ; production video, voix et image par IA ; planification |
+| 12 SEO et IA | Comment etre trouve par Google et cite par les moteurs d'IA, en partant du moteur SEO deja en place ? | mots cles reels ; regles de Google sur les pages en serie ; donnees structurees ; robots des moteurs d'IA ; liens editoriaux ; mesure |
+| 13 Publicite | Faut-il payer, ou, combien, et quand arreter ? | couts par reseau et par marche ; regles publicitaires du secteur ; mesure sans balise |
+| 14 Produit | Que vend-on, comment l'utilisateur arrive-t-il a payer et reste-t-il ? | prix de produits comparables ; conversion et tests ; retention ; support par agents ; applications mobiles |
+| 15 Exploitation | Comment le produit tourne, reste sur, rapide et a quel cout ? | surveillance ; sauvegardes ; securite ; Core Web Vitals ; couts des modeles et des serveurs |
+| 16 Agents | Quels agents font tourner l'entreprise, avec quelles boucles, quels garde-fous, quelles sondes et quel horaire ? | architectures multi-agents en production ; orchestration ; couts des modeles ; modes d'echec des boucles autonomes |
+| 17 Pilotage | Que fait la machine seule, que tranche le gerant, comment le voit-il ? | tableaux de bord ; rituels ; budgets d'IA ; organisation qui grandit |
+| 18 Feuille de route | Dans quel ordre tout faire, avec quels criteres de fin ? | methodes de feuille de route ; lancements comparables ; echecs comparables (pre-mortem) |
+| 19 Livre | Le tout, lisible en une heure (synthese), utilisable (decisions) et complet (arbre couvert) | aucune recherche payante |
+| 20 Edition | Le livre en Word et en PDF, beau et lisible | aucune recherche ; skill `dossier` s'il est installe |
+| 21 Retour | Qu'est-ce que la methode a oublie, a corriger dans le skill pour la prochaine fois ? | aucune recherche |
 
-## L'etape 15 : le livre
+## L'etape 19 : le livre
 
+- Relire `connaissances/arbre.csv` et remplir la colonne `couvert` : un rameau non traite se complete dans son
+  chapitre avant d'assembler.
 - Ecrire `livre/parties/synthese.md` (3 a 5 pages) : la these, les choix des chapitres qui comptent, les
   contradictions entre chapitres tranchees et dites, les dix premieres decisions.
 - Ecrire `livre/parties/decisions.md` : toutes les decisions des chapitres, dedoublonnees, rangees par famille,
@@ -65,7 +72,7 @@ un chapitre a moitie ecrit ne passe pas le plancher, et la session suivante perd
   le livre n'est pas a jour, s'il manque un chapitre ou les decisions, ou s'il contient un caractere interdit).
 - La bibliographie est calculee, jamais ecrite a la main.
 
-## L'etape 16 : l'edition
+## L'etape 20 : l'edition
 
 - Avec le skill `dossier` : partir du livre assemble, garder sa structure (chapitres, tableaux, annexes), produire
   `livre/edition/<nom>.docx` et `.pdf`, puis regarder les pages rendues (page de garde, sommaire, quelques pages
@@ -73,7 +80,7 @@ un chapitre a moitie ecrit ne passe pas le plancher, et la session suivante perd
   si l'outil le demande ; l'assemblage final reste un seul fichier.
 - Sans ce skill : le dire dans le journal, ne rien inventer, et laisser l'etape a un humain.
 
-## L'etape 1 : la bibliotheque open source
+## L'etape 2 : la bibliotheque open source
 
 - Requetes courtes (1 a 3 mots) ou `topic:<sujet>` : la recherche de GitHub exige tous les mots, une requete
   longue rend souvent zero resultat. Une requete par piece de l'architecture, plus les noms d'outils connus.

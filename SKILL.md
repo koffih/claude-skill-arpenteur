@@ -1,6 +1,6 @@
 ---
 name: arpenteur
-description: Write the complete, sourced and executable global strategy of a business, one chapter per unattended session, then assemble it into a book with a register of the decisions left to people, edited as Word and PDF. Seventeen steps (inventory of the business, its harvesters and the owner's harnesses; GitHub open source library judged repo by repo; market; legal frame of prospecting; supply side; supply partners; demand; unified inbox and multichannel contact with browser agents; knowledge base and RAG; content, video and social networks; SEO and AI engines; paid ads; architecture of autonomous agents; management; roadmap; book; edition), each chapter held by floors a machine decides (words, source URLs, research files, required files, no forbidden typography, no secret), deep profile for very long books, read-only on servers, nothing sent outside, capped serial Perplexity research. Use when the owner wants a full strategy, a business plan, a go-to-market or the plan of a business run by autonomous agents, written from the real state of a product, usually through autonomous-relaunch at night. French triggers (strategie globale, strategie complete, ecris la strategie de, entreprise autonome pilotee par des agents, livre de strategie, plan strategique jusqu'a mille pages, refais la meme strategie pour, arpenteur). Local routing (whole strategy here; marketing bets and weekly growth review: moteur-acquisition; one SEO diagnosis: heraut-seo; overnight sessions: autonomous-relaunch; Word and PDF: dossier).
+description: Write the complete, sourced and executable global strategy of a business, one chapter per unattended session, then assemble it into a book with a register of the decisions left to people, edited as Word and PDF. Give only the product name: it discovers the owner's folders, timers, servers and notes about it. Twenty-two steps cover the whole life of a web product: inventory of the business, its harvesters, night jobs and the owner's harnesses; the full tree of a web product's life; GitHub open source library; market; legal frame; supply; supply partners; demand; marketing, brand and growth loops; unified inbox; knowledge base from books; content factory for every social network; SEO and AI engines from the existing SEO engine; paid ads; product, pricing and retention; operations, maintenance, security and costs; autonomous agents; management; roadmap; book with coverage check; edition; lessons fed back into the skill. Floors decided by a machine, read-only on servers, nothing sent outside, capped serial Perplexity research. Use when the owner wants a full strategy, a business plan or the plan of a business run by autonomous agents. French triggers (strategie globale, strategie complete, ecris la strategie de, entreprise autonome, livre de strategie, lance arpenteur sur, refais la meme strategie pour, arpenteur). Local routing (marketing bets and weekly review: moteur-acquisition; one SEO diagnosis: heraut-seo; overnight sessions: autonomous-relaunch).
 ---
 
 # Arpenteur
@@ -27,6 +27,18 @@ one night, without one message sent or one byte written on a server.
 6. **One step per session**, finished: chapter at the floor, check green, committed, journal updated.
 7. **No em dash, no en dash, no emoji** in written files.
 
+## Given only the product name
+
+When the owner says only "arpenteur <product>", do not ask for each parameter. Run
+`python3 scripts/decouvrir.py <product>` (read-only: folders up to depth 3, systemd timers and crontab lines, SSH
+aliases, skills, Claude memory, vault notes that name it), read the memory notes and vault notes it lists, and
+fill the parameters yourself: site, server alias, repository path on the server, explanation, operator (the owner),
+steps 4 and 5 adapted to the business, profile `profond`, local folders `auto`. Show the owner the filled
+parameters in one message and start unless they object. The owner's standing directives are already in the plan
+model (the whole tree of a web product, every social network one by one, content made from books and found
+content, the existing SEO engine, the most powerful tools within the law); `--directives` only adds what is
+specific to this product.
+
 ## Parameters
 
 | Parameter | Example | Used for |
@@ -38,8 +50,9 @@ one night, without one message sent or one byte written on a server.
 | operator | Alex | who decides daily, who signs messages |
 | repository path on the server | /opt/acme/app | step 0 |
 | local folders | ~/acme-harvester ~/acme-articles | read-only inventory of what feeds the business from this machine |
+| directives | tous les reseaux un par un, contenus tires des livres | what the owner insists on for this product |
 | step 4 and 5 titles | Recrutement des helpers ; Programme ecoles partenaires | supply side, adapted to the business |
-| profile | standard or profond | floors: 5 000 words, 25 URLs, 4 searches per chapter; or 10 000, 40, 7 (15 000 words for steps 13 and 14) |
+| profile | standard or profond | floors: 5 000 words, 25 URLs, 4 searches per chapter; or 10 000, 40, 7 (15 000 words for steps 17 and 18) |
 | language | francais | all chapters |
 
 ## Where things are
@@ -51,7 +64,8 @@ one night, without one message sent or one byte written on a server.
 | `scripts/github_inventaire.py` | open source inventory: `gh search repos` (free), appends to connaissances/github.csv without duplicates, licence flagged; the agent fills verdict and usage |
 | `scripts/perplexity.sh` | sourced research, serial (lock), capped per day, key read from a file and never put in a process argument, cost journal |
 | `scripts/assembler_livre.py` | assembles the book from the chapters and two hand-written parts; `--controle` fails if the book is stale |
-| `modeles/plan.md` | the plan model, seventeen steps, out-of-bounds list, done-when conditions |
+| `modeles/plan.md` | the plan model, twenty-two steps, owner directives, out-of-bounds list, done-when conditions |
+| `scripts/decouvrir.py` | finds from the product name alone what already feeds it on this machine; writes `connaissances/decouverte.md` at init |
 | `modeles/journal.md` | the AUTONOMOUS_PROGRESS.md model |
 | `references/etapes.md` | the session routine, the chapter skeleton, what each step must find |
 | `references/lecons.md` | lessons already paid (read-only SSH, Perplexity, sources, writing) |
@@ -82,13 +96,15 @@ cd ~/workspace/<nom>-strategie && git init && git add -A && git commit -m "Plan 
 
 Usually with the `autonomous-relaunch` skill (one session per step, focus "suivre plan.md, une seule etape par
 session", check `python3 scripts/verifier.py`). Each session follows `references/etapes.md` and starts by
-reading `references/lecons.md`. Seventeen steps take about seventeen sessions; a runner capped at eight sessions
+reading `references/lecons.md`. Twenty-two steps take about twenty-two sessions; a runner capped at eight sessions
 a night takes three nights. The deep profile costs about 7 Perplexity calls per chapter (roughly 0.2 to 0.5 USD each).
 
 ### 2. Close
 
-- Step 15 assembles the book and the decisions annex; step 16 edits it as Word and PDF with the `dossier` skill
-  when it is installed; the journal then gets the line `Plan status: complete`.
+- Step 19 checks that every branch of the tree is covered, then assembles the book and the decisions annex; step 20 edits
+  it as Word and PDF with the `dossier` skill; step 21 writes `retour-arpenteur.md`, then `Plan status: complete`.
+- **Feed the lessons back.** Read `retour-arpenteur.md` and apply what holds to this skill (plan model, step
+  table, lessons, tests), run `tests/test_hors_ligne.py`, commit. The next product starts from a smarter skill.
 - Report to the owner: the book path, its size, the first ten decisions, the total research cost (sum of
   `recherche/journal.tsv`), and the known problems from the journal.
 
@@ -96,7 +112,7 @@ a night takes three nights. The deep profile costs about 7 Perplexity calls per 
 
 Set in `strategie.json` (`plancher`, and `plancher_chapitres` for one chapter): by default 5 000 words, 25
 distinct URLs and 4 raw research files per chapter; the deep profile doubles it. `exigences` lists the files a
-step must produce (60 judged repositories, 6 templates, 150 knowledge sources, 30 post examples). It is a minimum, not a target: aim for 8 000 to 15 000 words. Never lower the floor to pass a chapter;
+step must produce (150 branches of the tree, 80 judged repositories, 6 templates, 200 knowledge sources, 40 post examples). It is a minimum, not a target: aim for 8 000 to 15 000 words. Never lower the floor to pass a chapter;
 complete the chapter. A chapter number listed in `hors_plancher` is still checked for typography and secrets.
 
 ## What this skill does not do

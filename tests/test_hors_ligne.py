@@ -35,7 +35,7 @@ def chapitre(num, titre, mots, urls):
 with tempfile.TemporaryDirectory() as tmp:
     projet = pathlib.Path(tmp) / "essai-strategie"
     init = [sys.executable, str(SCRIPTS / "initialiser.py"), str(projet), "--nom", "Essai Co", "--site",
-            "essai.example", "--serveur", "ESSAI", "--explication", "service d'essai", "--gerant", "Awa"]
+            "essai.example", "--serveur", "ESSAI", "--explication", "service d'essai", "--sans-decouverte", "--gerant", "Awa"]
 
     # 1. initialisation
     r = lancer(init, tmp)
@@ -86,7 +86,7 @@ with tempfile.TemporaryDirectory() as tmp:
     (projet / "strategie.json").write_text(json.dumps(config), encoding="utf-8")
 
     # 3. assembleur
-    for n in range(1, 15):
+    for n in range(1, 19):
         (projet / "chapitres" / f"{n:02d}-chapitre.md").write_text(
             chapitre(str(n), f"Chapitre {n}", 50, 2) + f"\nVoir https://commun.example/page et https://www.commun.example/page/\n",
             encoding="utf-8")
@@ -98,7 +98,7 @@ with tempfile.TemporaryDirectory() as tmp:
     livre = projet / config["livre"]
     verifier("assembleur ecrit le livre", r.returncode == 0 and livre.exists(), r.stdout + r.stderr)
     contenu = livre.read_text(encoding="utf-8") if livre.exists() else ""
-    verifier("livre : 15 chapitres", all(f"\n## {n}. " in contenu for n in ["0"] + [str(i) for i in range(1, 15)]))
+    verifier("livre : 19 chapitres", all(f"\n## {n}. " in contenu for n in ["0"] + [str(i) for i in range(1, 19)]))
     verifier("livre : decisions presentes", "Decisions a prendre" in contenu)
     verifier("livre : adresse commune dedoublonnee", contenu.count("- https://commun.example/page") + contenu.count("- https://www.commun.example/page") == 1)
     verifier("livre : titre du business", contenu.startswith("# Strategie globale de Essai Co"))
@@ -107,7 +107,7 @@ with tempfile.TemporaryDirectory() as tmp:
     livre.write_text(contenu + "\nretouche\n", encoding="utf-8")
     r = lancer(a + ["--controle"], projet)
     verifier("controle d'un livre retouche : echec", r.returncode == 1 and "pas a jour" in r.stdout)
-    (projet / "chapitres" / "14-chapitre.md").unlink()
+    (projet / "chapitres" / "18-chapitre.md").unlink()
     r = lancer(a, projet)
     verifier("chapitre manquant : echec", r.returncode != 0)
 
@@ -161,7 +161,7 @@ with tempfile.TemporaryDirectory() as tmp:
     cfg = dict(config, exigences=[{"chapitre": "01", "chemin": "connaissances/github.csv", "lignes_jugees": 2},
                                   {"chapitre": "05", "chemin": "gabarits/offre", "fichiers": 6}])
     (projet / "strategie.json").write_text(json.dumps(cfg), encoding="utf-8")
-    for n in range(1, 15):
+    for n in range(1, 19):
         (projet / "chapitres" / f"{n:02d}-chapitre.md").unlink(missing_ok=True)
     (projet / "chapitres" / "01-bibliotheque.md").write_text(chapitre("1", "Bibliotheque", 10, 1), encoding="utf-8")
     hors = dict(cfg, hors_plancher=["00", "01"])
@@ -190,10 +190,34 @@ with tempfile.TemporaryDirectory() as tmp:
     r = lancer(init[:2] + [str(profond)] + init[3:] + ["--profil", "profond", "--dossiers-locaux", "~/x ~/y"], tmp)
     cp = json.loads((profond / "strategie.json").read_text(encoding="utf-8")) if r.returncode == 0 else {}
     verifier("profil profond : planchers releves", cp.get("plancher", {}).get("mots") == 10000
-             and cp.get("plancher_chapitres", {}).get("13", {}).get("mots") == 15000, r.stderr)
+             and cp.get("plancher_chapitres", {}).get("17", {}).get("mots") == 15000, r.stderr)
     pp = (profond / "plan.md").read_text(encoding="utf-8") if r.returncode == 0 else ""
     verifier("profil profond : plan dit le plancher et les dossiers locaux", "10000 mots" in pp and "~/x ~/y" in pp)
-    verifier("quinze chapitres annonces", cp.get("chapitres") == 15 and "14. **Feuille de route" in pp)
+    verifier("dix-neuf chapitres annonces", cp.get("chapitres") == 19 and "18. **Feuille de route" in pp)
+    verifier("plan : arbre, marketing, usine a contenus, exploitation, retour", all(x in pp for x in (
+        "L'arbre du cycle de vie", "Strategie marketing", "Usine a contenus", "Exploitation, maintenance",
+        "Retour d'experience pour arpenteur")))
+    verifier("exigence de l'arbre", {"chapitre": "01", "chemin": "connaissances/arbre.csv", "lignes": 150} in cp.get("exigences", []))
+    d = pathlib.Path(tmp) / "directives"
+    r = lancer(init[:2] + [str(d)] + init[3:] + ["--directives", "tous les reseaux, contenus tires des livres"], tmp)
+    verifier("directives du proprietaire dans le plan", r.returncode == 0
+             and "contenus tires des livres" in (d / "plan.md").read_text(encoding="utf-8"), r.stderr)
+
+    # 7. decouverte a partir du seul nom, dans un home factice
+    fh = pathlib.Path(tmp) / "home"
+    (fh / "acme-moissonneur" / ".git").mkdir(parents=True)
+    (fh / "outils" / "sites" / "acme").mkdir(parents=True)
+    (fh / "autre").mkdir()
+    (fh / ".config" / "systemd" / "user").mkdir(parents=True)
+    (fh / ".config" / "systemd" / "user" / "acme-nuit.timer").write_text("[Timer]\nOnCalendar=*-*-* 01:50:00\n")
+    (fh / ".ssh").mkdir()
+    (fh / ".ssh" / "config").write_text("Host ACME-PROD\n  HostName 10.0.0.1\nHost AUTRE\n")
+    r = lancer([sys.executable, str(SCRIPTS / "decouvrir.py"), "Acme", "--json"], tmp, {"HOME": str(fh)})
+    dj = json.loads(r.stdout) if r.returncode == 0 and r.stdout.strip() else {}
+    verifier("decouverte : dossiers jusqu'a la profondeur 3",
+             sorted(x["chemin"] for x in dj.get("dossiers", [])) == ["~/acme-moissonneur", "~/outils/sites/acme"], r.stdout + r.stderr)
+    verifier("decouverte : minuterie et horaire", dj.get("minuteries") == [{"minuterie": "acme-nuit.timer", "quand": ["*-*-* 01:50:00"]}])
+    verifier("decouverte : alias SSH", dj.get("alias_ssh") == ["ACME-PROD"])
 
 print()
 print(f"{len(echecs)} echec(s)")
