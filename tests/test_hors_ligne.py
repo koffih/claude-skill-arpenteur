@@ -211,7 +211,7 @@ with tempfile.TemporaryDirectory() as tmp:
     (fh / ".config" / "systemd" / "user").mkdir(parents=True)
     (fh / ".config" / "systemd" / "user" / "acme-nuit.timer").write_text("[Timer]\nOnCalendar=*-*-* 01:50:00\n")
     (fh / ".ssh").mkdir()
-    (fh / ".ssh" / "config").write_text("Host ACME-PROD\n  HostName 10.0.0.1\nHost AUTRE\n")
+    (fh / ".ssh" / "config").write_text("Host ACME-PROD\n  HostName 192.0.2.1\nHost AUTRE\n")
     r = lancer([sys.executable, str(SCRIPTS / "decouvrir.py"), "Acme", "--json"], tmp, {"HOME": str(fh)})
     dj = json.loads(r.stdout) if r.returncode == 0 and r.stdout.strip() else {}
     verifier("decouverte : dossiers jusqu'a la profondeur 3",
