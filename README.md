@@ -7,25 +7,31 @@ left to people.
 The *arpenteur* (surveyor) measures the land before anyone builds: the skill first reads what really
 exists (the product on its server, read-only, and the owner's reusable tools), then researches the
 market with a capped, serial Perplexity script and the open source landscape with `gh search`, then
-writes seventeen steps:
+writes twenty-two steps. Give it only the product name: `scripts/decouvrir.py` finds the folders, timers,
+servers and notes that already feed the product on the machine.
 
-0. inventory of what exists, of the harvesters that feed it and of reusable harnesses
-1. open source library: GitHub repositories to reuse, adapt or take apart, with a verdict each
-2. market and positioning
-3. legal frame of prospecting, contact forms and personal data
-4. supply side (adapted to the business)
-5. supply partners (adapted to the business)
-6. demand and institutional partnerships
-7. unified inbox and multichannel contact (browser agents for contact forms, social networks)
-8. knowledge base and RAG
-9. content, video and six social networks
-10. SEO and AI answer engines
-11. paid advertising
-12. architecture of autonomous agents
-13. management by the operator
-14. execution roadmap
-15. assembled book and decisions annex
-16. Word and PDF edition (with the `dossier` skill when installed)
+0. inventory of what exists, of the harvesters and night jobs that feed it and of reusable harnesses
+1. the whole tree of a web product's life, each branch assigned to a chapter (the safety net)
+2. open source library: GitHub repositories to reuse, adapt or take apart, with a verdict each
+3. market and positioning
+4. legal frame of prospecting, personal data and reused content
+5. supply side (adapted to the business)
+6. supply partners (adapted to the business)
+7. demand and partnerships
+8. marketing, brand and growth loops (referral, influence, press, community, reviews, lifecycle email)
+9. unified inbox and multichannel contact (browser agents for contact forms, social networks)
+10. knowledge base from books, courses and found content, and RAG
+11. content factory: every format, every social network one by one
+12. SEO and AI answer engines, starting from the SEO engine already running
+13. paid advertising
+14. product, pricing, conversion, retention and support
+15. operations, maintenance, security and costs
+16. architecture of autonomous agents
+17. management by the operator
+18. execution roadmap
+19. assembled book, decisions annex and coverage check of the tree
+20. Word and PDF edition (with the `dossier` skill when installed)
+21. lessons fed back into the skill
 
 Two profiles: `standard` (5 000 words, 25 URLs, 4 searches per chapter) and `profond` (10 000, 40, 7),
 for a book of several hundred pages.
