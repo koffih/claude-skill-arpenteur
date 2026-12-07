@@ -37,7 +37,12 @@ Two profiles: `standard` (5 000 words, 25 URLs, 4 searches per chapter) and `pro
 for a book of several hundred pages.
 
 Every chapter is held by a floor a machine decides (`scripts/verifier.py`): words, distinct source
-URLs, raw research files, required files per step, no forbidden typography, no secret pattern. Nothing is ever sent outside
+URLs, raw research files, required files per step, no forbidden typography in any written file, no secret
+pattern. Four registers are kept from step 0 so that chapters do not contradict each other: decisions
+(one id per question, `scripts/decisions.py`), reference figures, the night schedule and the tree of the
+product's life. URLs are checked one at a time by `scripts/controler_liens.py`. Step 20 edits the full
+book and a short management edition as Word and PDF (`scripts/editer_livre.py` and `.mjs`, on top of the
+`dossier` skill). Nothing is ever sent outside
 and servers are only read.
 
 ## Install

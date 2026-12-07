@@ -146,7 +146,7 @@ def main():
     L += ["## Skills qui citent le produit", ""] + [f"- {s}" for s in r["skills"]] + [""]
     L += ["## Memoire de Claude", ""] + [f"- {m}" for m in r["memoire"]] + [""]
     L += ["## Notes du coffre", ""] + [f"- {n}" for n in r["coffre"]] + [""]
-    texte = "\n".join(L).replace("—", ",").replace("–", ",")
+    texte = "\n".join(L).replace("\u2014", ",").replace("\u2013", ",")
     if "--sortie" in sys.argv:
         pathlib.Path(sys.argv[sys.argv.index("--sortie") + 1]).write_text(texte, encoding="utf-8")
         print(f"decouverte : {len(r['dossiers'])} dossiers, {len(r['minuteries'])} minuteries, {len(r['crontab'])} lignes de crontab, "

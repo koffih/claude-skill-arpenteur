@@ -7,19 +7,30 @@ un chapitre a moitie ecrit ne passe pas le plancher, et la session suivante perd
 
 1. Lire `plan.md`, puis `AUTONOMOUS_PROGRESS.md` (section « Prochaine action logique »), puis `git log -5`.
 2. Relire les chapitres deja ecrits dont l'etape depend (au minimum leurs sections « decisions » et
-   « ce que le gerant tranche ») : un chapitre ne contredit pas un chapitre precedent sans le dire et le motiver.
+   « ce que le gerant tranche »), `connaissances/chiffres.csv` et les lignes de `connaissances/decisions.csv` des
+   chapitres voisins : un chapitre ne contredit pas un chapitre precedent ni un chiffre de reference sans le dire
+   et le motiver. Le journal ne se relit pas en entier : « Prochaine action logique », « Decisions », « Urgences »
+   et « Problemes connus » suffisent.
 3. **Constat** : lire le serveur en lecture seule (voir `lecons.md`), compter en SELECT, noter les chemins
    et les nombres avec leur date. Le constat dit ce qui existe, verifie, pas ce que la documentation promet.
-4. **Recherches** : quatre a sept appels `scripts/perplexity.sh <NN> <slug> "<question>"`, en serie.
+4. **Recherches** : quatre a sept appels `scripts/perplexity.sh <NN> <slug> "<question>"`, en serie, au premier
+   plan ou avec un delai long (une commande en arriere-plan sans delai est tuee a dix minutes).
 5. **Pages primaires** : relire les textes qui portent une regle ou un chiffre decisif (loi, politique d'une
    plateforme, document officiel). Une recherche resume ; une loi se cite dans son texte.
 6. **Ecriture** du chapitre en morceaux dans un dossier de travail hors du depot (par exemple `/tmp/<projet>-sNN`),
    assemble a la fin dans `chapitres/NN-<slug>.md`, avec un sommaire en tete.
-7. **Controles** : `python3 scripts/verifier.py` ; recherche des tirets interdits et des emoji dans tout ce qui
-   a ete ecrit (gabarits et exemples compris) ; renvois internes « section x.y » tous presents ; controle HTTP
-   des URL citees (une requete a la fois, codes notes en fin de chapitre : 403 de robots, 404 remplacees).
-8. **Commit** de l'etape, puis **commit du journal** (tableau des etapes avec mots, URL, recherches, commit ;
-   section « Fait » ; prochaine action logique ; problemes connus ; tests). Supprimer le dossier de travail.
+7. **Registres** : chaque question de « Ce que le gerant tranche » a son identifiant NN-Qk
+   (`python3 scripts/decisions.py suivant NN`) cite dans le chapitre et sa ligne dans `decisions.csv` ; chaque
+   grandeur mesuree dans `chiffres.csv` ; chaque tache planifiee proposee dans `horaire.csv` ; chaque rameau
+   decouvert dans `arbre.csv` (`ajoute_a`) ; chaque dette de securite, de droit ou de donnees dans la section
+   « Urgences » du journal.
+8. **Controles** : `python3 scripts/verifier.py` (planchers, registres, tirets et emoji dans tous les .md et .csv
+   ecrits) ; renvois internes « section x.y » tous presents ; `python3 scripts/controler_liens.py
+   chapitres/NN-<slug>.md` (une requete a la fois ; recopier sa derniere phrase en fin de chapitre ; une absente
+   se remplace par la page officielle ou se retire avec sa phrase).
+9. **Commit** de l'etape, puis **commit du journal** (tableau des etapes avec mots, URL, recherches, commit ;
+   section « Fait » ; dernier identifiant de decision ; prochaine action logique ; problemes connus ; tests).
+   Supprimer le dossier de travail.
 
 ## Le squelette commun des chapitres 00 a 18
 
@@ -32,6 +43,18 @@ un chapitre a moitie ecrit ne passe pas le plancher, et la session suivante perd
 6. Indicateurs : definition, source de la mesure, cible et horizon.
 7. Risques : probabilite, effet, parade.
 8. Sources : toutes les URL citees, rangees.
+
+Un chapitre au-dessus de la cible de longueur (avertissement du controle) deplace ses tableaux longs et releves
+detailles dans `annexes/NN-<slug>.md` : le livre les reprend juste apres le chapitre.
+
+## Les creneaux de nuit
+
+L'etape 0 ecrit `connaissances/horaire.csv` (machine, fuseau, heure locale, heure du gerant, tache, frequence,
+source [crontab, minuterie], etat [existant, propose], chapitre). Une etape qui propose une tache planifiee prend
+un creneau libre dans ce fichier et y ajoute sa ligne `propose` ; le chapitre 16 lit le fichier, pas les
+chapitres, pour l'horaire d'ensemble. Toute heure se donne avec son fuseau (un serveur en UTC, la machine du
+proprietaire en heure locale). Sans ce fichier, les creneaux libres se prennent un par un en lisant le journal et
+manquent des le huitieme chapitre.
 
 ## Ce que chaque etape doit trouver
 
@@ -58,26 +81,48 @@ un chapitre a moitie ecrit ne passe pas le plancher, et la session suivante perd
 | 18 Feuille de route | Dans quel ordre tout faire, avec quels criteres de fin ? | methodes de feuille de route ; lancements comparables ; echecs comparables (pre-mortem) |
 | 19 Livre | Le tout, lisible en une heure (synthese), utilisable (decisions) et complet (arbre couvert) | aucune recherche payante |
 | 20 Edition | Le livre en Word et en PDF, beau et lisible | aucune recherche ; skill `dossier` s'il est installe |
-| 21 Retour | Qu'est-ce que la methode a oublie, a corriger dans le skill pour la prochaine fois ? | aucune recherche |
+| 21 Retour | Qu'est-ce que la methode a oublie, a corriger dans le skill pour la prochaine fois ? | aucune recherche ; lire les sections « Problemes connus » et « Tests et validations » du journal, les rameaux ajoutes en route (`ajoute_a`), les lignes `remplace` de `chiffres.csv`, `recherche/journal.tsv`, le README de l'edition et les scripts ecrits en route ; chaque proposition dit fichier, section et texte |
 
 ## L'etape 19 : le livre
 
 - Relire `connaissances/arbre.csv` et remplir la colonne `couvert` : un rameau non traite se complete dans son
-  chapitre avant d'assembler.
-- Ecrire `livre/parties/synthese.md` (3 a 5 pages) : la these, les choix des chapitres qui comptent, les
-  contradictions entre chapitres tranchees et dites, les dix premieres decisions.
-- Ecrire `livre/parties/decisions.md` : toutes les decisions des chapitres, dedoublonnees, rangees par famille,
-  avec qui tranche, la recommandation et le chantier qui attend. Son titre contient « Decisions a prendre ».
+  chapitre avant d'assembler. Le controle se fait par groupes de chapitres (quatre ou cinq lecteurs bornes, chacun
+  avec les rameaux de ses chapitres et l'obligation de citer la section qui traite chaque rameau) : un seul lecteur
+  sur 400 000 mots ne tient pas. Un rameau « traite en partie » recoit soit un renvoi vers un autre chapitre qui le
+  couvre, soit une sous-section « complement de l'etape 19 ». L'assembleur refuse un rameau sans `couvert`.
+- Ecrire `livre/parties/urgences.md` : les dettes de securite, de droit et de donnees de la section « Urgences »
+  du journal, une ligne chacune (constat date, chapitre, geste a faire, qui). Le livre la place avant la synthese.
+- Ecrire `livre/parties/synthese.md` (3 a 5 pages) : une section « La these en une page » dont chaque paragraphe
+  s'ouvre sur une phrase en gras (l'edition en fait l'encadre « En bref »), les choix des chapitres qui comptent,
+  les contradictions entre chapitres tranchees et dites (les lignes `remplace` de `chiffres.csv` les signalent),
+  les dix premieres decisions.
+- Marquer les doublons dans `connaissances/decisions.csv` (`doublon_de`), remplir les echeances (seances de
+  decision), puis `python3 scripts/decisions.py annexe` ecrit `livre/parties/decisions.md` (titre « Annexe A :
+  Decisions a prendre »), a completer a la main si besoin ; l'assembleur refuse une annexe qui oublie une
+  decision du registre.
 - Lancer `python3 scripts/assembler_livre.py` (lit `strategie.json`), puis `--controle` (sortie non nulle si
   le livre n'est pas a jour, s'il manque un chapitre ou les decisions, ou s'il contient un caractere interdit).
 - La bibliographie est calculee, jamais ecrite a la main.
 
 ## L'etape 20 : l'edition
 
-- Avec le skill `dossier` : partir du livre assemble, garder sa structure (chapitres, tableaux, annexes), produire
-  `livre/edition/<nom>.docx` et `.pdf`, puis regarder les pages rendues (page de garde, sommaire, quelques pages
-  de chaque chapitre, annexes) avant de conclure. Un livre de plusieurs centaines de pages se rend par parties
-  si l'outil le demande ; l'assemblage final reste un seul fichier.
+- Avec le skill `dossier` : `python3 scripts/editer_livre.py` (livre vers source du skill : titres remontes,
+  sommaire retire, encadre « En bref », largeurs de tableaux calculees, `--controle`), puis
+  `node scripts/editer_livre.mjs` (Word et PDF par les modules du skill `dossier`, sans le modifier). Puis la meme
+  chose avec `--direction` pour l'edition de direction (urgences, synthese, resume, decisions proposees et ce que
+  le gerant tranche de chaque chapitre, feuille de route entiere, annexe A) :
+  `node scripts/editer_livre.mjs --source livre/edition/source/<livre>-direction.md`. Si elle depasse 150 pages,
+  regler `"sections_direction": "resume|tranche"` dans `strategie.json`.
+- Un livre de plus de 500 pages depasse les reglages du skill `dossier` (delai de LibreOffice de 4 minutes,
+  controle calibre pour un memo) : `editer_livre.mjs` porte le delai a une heure, retrouve les titres longs coupes
+  en fin de ligne (sinon un renvoi de l'annexe A capte le titre d'un chapitre et le sommaire perd ses numeros) et
+  tolere les seules ellipses de citation « [...] ». Construction : environ 13 minutes pour 1 500 pages. Les
+  avertissements de longueur du controle se gardent et se disent dans `livre/edition/README.md`.
+- Marque : `marque_edition` de `strategie.json` (aucune par defaut ; la marque par defaut de la machine n'est pas
+  celle du produit). Chiffres cles de la synthese : `chiffres_cles` (chacun doit figurer tel quel dans la synthese).
+- Regarder les planches de `livre/edition/travail/planches/` (page de garde, sommaire, quelques pages de chaque
+  chapitre, annexes) avant de conclure. LibreOffice en paquet snap n'ecrit pas sous /tmp : le depot vit sous le
+  dossier personnel.
 - Sans ce skill : le dire dans le journal, ne rien inventer, et laisser l'etape a un humain.
 
 ## L'etape 2 : la bibliotheque open source
