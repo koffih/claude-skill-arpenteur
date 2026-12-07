@@ -3,18 +3,27 @@
 
 Entrees :
   strategie.json              nom, site, gerant, titre_livre, livre (chemin de sortie), chapitres (nombre)
+  livre/parties/urgences.md   facultatif : dettes de securite, de droit et de donnees constatees en route,
+                              placees avant la synthese
   livre/parties/synthese.md   synthese de direction (ecrite a la main)
   chapitres/NN-*.md           chapitres 00 a N-1, repris tels quels, titres abaisses d'un niveau
-  livre/parties/decisions.md  annexe A, decisions a prendre (ecrite a la main)
+  annexes/NN-*.md             facultatif : releves longs d'un chapitre, places juste apres lui (titres abaisses
+                              de deux niveaux), hors du compte de la cible de longueur
+  livre/parties/decisions.md  annexe A, decisions a prendre (ecrite a la main ou par scripts/decisions.py annexe)
 Sortie :
-  le fichier nomme par "livre"  sommaire, synthese, chapitres, annexe A, annexe B (bibliographie dedoublonnee,
-                                calculee a partir des URL citees dans les chapitres et les parties)
+  le fichier nomme par "livre"  sommaire, urgences, synthese, chapitres, annexe A, annexe B (bibliographie
+                                dedoublonnee, calculee a partir des URL citees dans les chapitres et les parties)
+
+Refus (avec ou sans --controle) : un rameau de connaissances/arbre.csv dont la colonne couvert est vide (le
+controle de couverture de l'etape 19 n'est pas fini), un identifiant de connaissances/decisions.csv (hors
+doublons) absent de l'annexe des decisions.
 
 Usage : python3 scripts/assembler_livre.py [--controle]
 Avec --controle, le script n'ecrit rien : il refait l'assemblage en memoire et sort en erreur si le livre
 sur le disque n'est pas a jour, s'il manque un chapitre ou la section des decisions, ou s'il contient un
 caractere interdit.
 """
+import csv
 import json
 import re
 import sys
@@ -24,6 +33,8 @@ from urllib.parse import urlsplit
 
 R = pathlib.Path(__file__).resolve().parent.parent
 CHAPITRES = R / "chapitres"
+ANNEXES = R / "annexes"
+CONNAISSANCES = R / "connaissances"
 PARTIES = R / "livre" / "parties"
 CONFIG = json.loads((R / "strategie.json").read_text(encoding="utf-8"))
 SORTIE = R / CONFIG.get("livre", "livre/strategie.md")
@@ -47,7 +58,7 @@ def milliers(n):
 
 
 def abaisser(texte, niveaux=1):
-    """Abaisse les titres Markdown d'un niveau, sans toucher aux blocs de code."""
+    """Abaisse les titres Markdown de `niveaux` niveaux (sans depasser six), sans toucher aux blocs de code."""
     sortie, dans_code, marque = [], False, ""
     for ligne in texte.splitlines():
         m = re.match(r"^(\s*)(`{3,}|~{3,})", ligne)
@@ -58,7 +69,7 @@ def abaisser(texte, niveaux=1):
                 dans_code = False
             sortie.append(ligne)
             continue
-        if not dans_code and re.match(r"^#{1,5} ", ligne):
+        if not dans_code and re.match(rf"^#{{1,{6 - niveaux}}} ", ligne):
             ligne = "#" * niveaux + ligne
         sortie.append(ligne)
     return "\n".join(sortie).rstrip() + "\n"
@@ -94,9 +105,38 @@ def lire_chapitres():
         premiere = texte.splitlines()[0]
         if not premiere.startswith("# "):
             raise SystemExit(f"{f.name} : la premiere ligne n'est pas un titre de niveau 1")
+        annexes = [a.read_text(encoding="utf-8") for a in sorted(ANNEXES.glob(f"{num}-*.md"))] \
+            if ANNEXES.is_dir() else []
+        for a in annexes:
+            if not a.startswith("# "):
+                raise SystemExit(f"annexes/{num}-* : la premiere ligne n'est pas un titre de niveau 1")
         chapitres.append({"num": int(num), "fichier": f.name, "titre": premiere[2:].strip(),
-                          "texte": texte, "mots": len(re.findall(r"\w+", texte))})
+                          "texte": texte, "annexes": annexes, "mots": len(re.findall(r"\w+", texte))})
     return chapitres
+
+
+def lire_csv(nom):
+    p = CONNAISSANCES / nom
+    if not p.exists():
+        return None
+    with open(p, newline="", encoding="utf-8") as f:
+        return list(csv.DictReader(f))
+
+
+def registres(decisions):
+    """Erreurs des registres : couverture de l'arbre, decisions du registre absentes de l'annexe."""
+    erreurs = []
+    arbre = lire_csv("arbre.csv")
+    if arbre and "couvert" in arbre[0]:
+        vides = [l.get("rameau", "?") for l in arbre if not (l.get("couvert") or "").strip()]
+        if vides:
+            erreurs.append(f"{len(vides)} rameau(x) de l'arbre sans colonne couvert, dont : {', '.join(vides[:5])}")
+    registre = lire_csv("decisions.csv") or []
+    absents = [l["id"] for l in registre if l.get("id") and not (l.get("doublon_de") or "").strip()
+               and not re.search(rf"(?<![\w-]){re.escape(l['id'].strip())}(?!\d)", decisions)]
+    if absents:
+        erreurs.append(f"{len(absents)} decision(s) du registre absente(s) de l'annexe A, dont : {', '.join(absents[:5])}")
+    return erreurs
 
 
 def bibliographie(sources):
@@ -132,12 +172,16 @@ def assembler():
         raise SystemExit(f"chapitres attendus 00 a {N_CHAPITRES - 1:02d}, trouves : {nums}")
     synthese = (PARTIES / "synthese.md").read_text(encoding="utf-8")
     decisions = (PARTIES / "decisions.md").read_text(encoding="utf-8")
-    if not synthese.startswith("# ") or not decisions.startswith("# "):
-        raise SystemExit("synthese.md et decisions.md doivent commencer par un titre de niveau 1")
+    f_urgences = PARTIES / "urgences.md"
+    urgences = f_urgences.read_text(encoding="utf-8") if f_urgences.exists() else None
+    if not synthese.startswith("# ") or not decisions.startswith("# ") or (urgences and not urgences.startswith("# ")):
+        raise SystemExit("urgences.md, synthese.md et decisions.md doivent commencer par un titre de niveau 1")
     titre_synthese = synthese.splitlines()[0][2:].strip()
     titre_decisions = decisions.splitlines()[0][2:].strip()
+    titre_urgences = urgences.splitlines()[0][2:].strip() if urgences else None
 
-    sources = [("synthese", synthese)] + [(f"chap. {c['num']}", c["texte"]) for c in chapitres] \
+    sources = ([("urgences", urgences)] if urgences else []) + [("synthese", synthese)] \
+        + [(f"chap. {c['num']}", "\n".join([c["texte"]] + c["annexes"])) for c in chapitres] \
         + [("annexe A", decisions)]
     biblio, n_urls, n_domaines = bibliographie(sources)
     titre_biblio = "Annexe B : bibliographie dedoublonnee"
@@ -159,6 +203,10 @@ def assembler():
         "",
         "## Sommaire",
         "",
+    ]
+    if urgences:
+        tete.append(f"- [{titre_urgences}](#{ancre(titre_urgences)})")
+    tete += [
         f"- [{titre_synthese}](#{ancre(titre_synthese)})",
     ]
     for c in chapitres:
@@ -172,9 +220,11 @@ def assembler():
         "sources.",
         "",
     ]
-    corps = ["\n".join(tete), abaisser(synthese)]
+    corps = ["\n".join(tete)] + ([abaisser(urgences)] if urgences else []) + [abaisser(synthese)]
     for c in chapitres:
         corps.append(abaisser(c["texte"]))
+        for a in c["annexes"]:
+            corps.append(abaisser(a, 2))
     corps.append(abaisser(decisions))
     corps.append(
         f"## {titre_biblio}\n\n"
@@ -185,11 +235,11 @@ def assembler():
         f"aux robots, sans reponse ou remplacees) sont notes a la fin de chaque chapitre ; les recherches brutes "
         f"qui ont fourni ces adresses sont rangees dans `recherche/NN/`.\n\n" + biblio)
     livre = "\n".join(p.rstrip() + "\n" for p in corps)
-    return livre, chapitres, n_urls
+    return livre, chapitres, n_urls, decisions
 
 
-def controler(livre, chapitres):
-    erreurs = []
+def controler(livre, chapitres, decisions=""):
+    erreurs = registres(decisions)
     for c in chapitres:
         if f"\n## {c['titre']}\n" not in livre:
             erreurs.append(f"chapitre absent du livre : {c['titre']}")
@@ -204,8 +254,8 @@ def controler(livre, chapitres):
 
 
 def main():
-    livre, chapitres, n_urls = assembler()
-    erreurs = controler(livre, chapitres)
+    livre, chapitres, n_urls, decisions = assembler()
+    erreurs = controler(livre, chapitres, decisions)
     if "--controle" in sys.argv:
         if not SORTIE.exists() or SORTIE.read_text(encoding="utf-8") != livre:
             erreurs.append(f"{SORTIE.relative_to(R)} absent ou pas a jour : relancer sans --controle")

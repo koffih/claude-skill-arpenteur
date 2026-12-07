@@ -16,6 +16,11 @@ Les deux dernieres sont a remplir par l'agent apres lecture du depot (README, li
   usage   : ce qu'on en prend et pour quel chantier de la strategie.
 Le verificateur compte les lignes dont le verdict est rempli (cle "exigences" de strategie.json).
 
+Avant toute ecriture (reponse brute et CSV), chaque texte passe par un filtre qui remplace les parametres de
+signature d'URL (X-Amz-Credential, X-Amz-Signature, token=, sig=...) et les motifs de secret du verificateur par
+[masque] : des metadonnees publiques de GitHub ont deja porte une URL S3 presignee qui faisait echouer le controle.
+Les emoji des descriptions sont retires (le verificateur les refuse dans les .csv).
+
 Une licence copyleft forte (AGPL, GPL) n'est pas exclue : elle est marquee « non » dans licence_permissive, et le
 chapitre dit ce qu'elle impose (code publie si le service est expose, pour l'AGPL).
 """
@@ -37,6 +42,12 @@ PERMISSIVES = {"mit", "apache-2.0", "bsd-2-clause", "bsd-3-clause", "isc", "mpl-
                "cc0-1.0", "bsl-1.0", "postgresql"}
 VERDICTS = {"reprendre", "adapter", "inspirer", "ecarter"}
 INTERDITS = ("\u2014", "\u2013")
+EMOJI = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]")
+# memes motifs que scripts/verifier.py (SECRET), plus les parametres de signature des URL presignees
+SECRET = re.compile(r"(sk-[A-Za-z0-9]{20,}|pplx-[A-Za-z0-9]{20,}|re_[A-Za-z0-9]{20,}"
+                    r"|eyJ[A-Za-z0-9_-]{30,}\.|BEGIN [A-Z ]*PRIVATE KEY|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,})")
+SIGNATURE = re.compile(r"((?:X-Amz-(?:Credential|Signature|Security-Token)|token|sig|signature|access_token)=)[^&\s\"')]+",
+                       re.I)
 
 
 def slug(t):
@@ -60,11 +71,25 @@ def ecrire(lignes):
     tmp.replace(CSV)
 
 
+def masquer(x, compte):
+    """Copie de x (dict, liste, texte) ou chaque parametre de signature et motif de secret est remplace."""
+    if isinstance(x, dict):
+        return {k: masquer(v, compte) for k, v in x.items()}
+    if isinstance(x, list):
+        return [masquer(v, compte) for v in x]
+    if isinstance(x, str):
+        y, n1 = SIGNATURE.subn(lambda m: m.group(1) + "[masque]", x)
+        y, n2 = SECRET.subn("[masque]", y)
+        compte[0] += n1 + n2
+        return y
+    return x
+
+
 def propre(t):
-    t = (t or "").replace("\n", " ").strip()
+    t = EMOJI.sub("", (t or "").replace("\n", " ")).strip()
     for ch in INTERDITS:
         t = t.replace(ch, ",")
-    return t[:300]
+    return re.sub(r"\s{2,}", " ", t)[:300]
 
 
 def chercher(requete, limite, gh="gh"):
@@ -122,12 +147,14 @@ def main(argv=None):
         return bilan()
     if not (a.num and re.fullmatch(r"\d\d", a.num) and a.requete):
         p.error("donner le numero de chapitre sur deux chiffres et la requete")
-    res = chercher(a.requete, a.limite, a.gh)
+    masques = [0]
+    res = masquer(chercher(a.requete, a.limite, a.gh), masques)
     brut = R / "recherche" / a.num / "github"
     brut.mkdir(parents=True, exist_ok=True)
     (brut / f"{slug(a.requete)}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     n, total = ajouter(a.num, a.requete, res, a.etoiles_min, datetime.date.today().isoformat())
-    print(f"{len(res)} resultats, {n} depots ajoutes, {total} dans {CSV.relative_to(R)}")
+    print(f"{len(res)} resultats, {n} depots ajoutes, {total} dans {CSV.relative_to(R)}"
+          + (f", {masques[0]} chaine(s) masquee(s)" if masques[0] else ""))
     time.sleep(2)   # l'API de recherche de GitHub limite a 30 requetes par minute
     return 0
 

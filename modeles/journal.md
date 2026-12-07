@@ -10,31 +10,28 @@ apres plan.md.
 
 Etape 0 du plan : inventaire des harnais, des moissonneurs et de {{NOM}}.
 
+Si `git commit` refuse faute d'identite, ne pas toucher a la configuration de git : passer l'identite par les
+variables `GIT_AUTHOR_NAME`, `GIT_AUTHOR_EMAIL`, `GIT_COMMITTER_NAME` et `GIT_COMMITTER_EMAIL` de la seule
+commande `git commit` (reprendre celle du commit initial).
+
 ## Etapes du plan
 
-| Etape | Fichier | Etat | Mots | URL | Recherches | Commit |
-|---|---|---|---|---|---|---|
-| 0 | chapitres/00-inventaire-harnais.md | a faire | | | | |
-| 1 | chapitres/01-bibliotheque-open-source.md (et connaissances/github.csv) | a faire | | | | |
-| 2 | chapitres/02-marche-positionnement.md | a faire | | | | |
-| 3 | chapitres/03-cadre-legal-prospection.md | a faire | | | | |
-| 4 | chapitres/04-offre.md | a faire | | | | |
-| 5 | chapitres/05-partenaires-offre.md (et gabarits/offre/) | a faire | | | | |
-| 6 | chapitres/06-demande-partenariats.md (et gabarits/partenaires/) | a faire | | | | |
-| 7 | chapitres/07-messagerie-unifiee.md | a faire | | | | |
-| 8 | chapitres/08-base-connaissances.md (et connaissances/sources.csv) | a faire | | | | |
-| 9 | chapitres/09-contenu-reseaux.md (et contenus/exemples/) | a faire | | | | |
-| 10 | chapitres/10-seo-geo.md | a faire | | | | |
-| 11 | chapitres/11-publicite.md | a faire | | | | |
-| 12 | chapitres/12-agents-autonomes.md | a faire | | | | |
-| 13 | chapitres/13-pilotage.md | a faire | | | | |
-| 14 | chapitres/14-feuille-de-route.md | a faire | | | | |
-| 15 | {{LIVRE}} | a faire | | | | |
-| 16 | livre/edition/ (Word et PDF) | a faire | | | | |
+{{TABLEAU_ETAPES}}
 
 ## Fait
 
 ## Bloque (decision humaine)
+
+## Decisions
+
+Le registre est `connaissances/decisions.csv` (`python3 scripts/decisions.py suivant <NN>` donne le prochain
+identifiant). Ici seulement : le dernier identifiant ecrit par chaque etape, et les decisions urgentes (avant la
+prochaine seance de {{GERANT}}). Ne pas recopier les questions.
+
+## Urgences
+
+Dettes de securite, de droit et de donnees constatees en route (constat date, chapitre, geste, qui) : l'etape 19
+les reprend dans `livre/parties/urgences.md`.
 
 ## Problemes connus
 
