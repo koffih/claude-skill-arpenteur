@@ -102,8 +102,8 @@ Usually with the `autonomous-relaunch` skill (one session per step, focus "suivr
 session", check `python3 scripts/verifier.py`). Each session follows `references/etapes.md` and starts by
 reading `references/lecons.md`. Twenty-two steps take about twenty-two sessions; a runner capped at eight sessions
 a night takes three nights. The deep profile costs about 7 Perplexity calls per chapter (roughly 0.2 to 0.5 USD each).
-Observed on a dance platform strategy (December 2026, deep profile): 145 calls, 46 USD, 22 sessions over two
-nights, a 509 000 word book edited at 1 494 pages, hence the length target and the short edition.
+Observed on a past deep-profile run: about 150 calls, under 50 USD, 22 sessions over two nights, and a book of
+about 500 000 words (near 1 500 pages), hence the length target and the short edition.
 The script caps 25 calls per session (key `ARPENTEUR_SESSION` if the runner sets it, else the current commit)
 and 200 per day.
 

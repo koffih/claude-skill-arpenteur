@@ -1,7 +1,7 @@
 # Lecons deja payees
 
 Ce qui a coute du temps, de l'argent ou une entorse a la regle lors des strategies ecrites par cette methode
-(plateforme d'aide a domicile, treize chapitres en une nuit ; plateforme de danse, vingt-deux sessions en deux
+(premiere plateforme, treize chapitres en une nuit ; autre plateforme, vingt-deux sessions en deux
 nuits, decembre 2026). A relire au debut de chaque session.
 
 ## Serveurs en lecture seule
@@ -22,8 +22,8 @@ nuits, decembre 2026). A relire au debut de chaque session.
   d'une colonne qui semble parlante. L'ecrire dans `connaissances/chiffres.csv` avec la requete.
 - **Une route de taches du code n'a pas forcement de ligne de crontab** : croiser les deux listes (trois routes
   sans declencheur, dont la suppression des comptes).
-- **L'argent reel se mesure a l'etape 0** : sur la plateforme de danse, le revenu depuis l'origine etait de
-  quelques euros et aucun abonnement n'etait paye, decouvert au chapitre 14 ; neuf chapitres avaient raisonne sans
+- **L'argent reel se mesure a l'etape 0** : sur une strategie passee, le revenu reel etait presque nul et
+  aucun abonnement n'etait paye, decouvert au chapitre 14 ; neuf chapitres avaient raisonne sans
   ce chiffre, et trois « abonnements » de l'inventaire etaient des passages a zero. Lire les tables de paiement,
   pas les tables d'offres.
 
@@ -37,9 +37,8 @@ nuits, decembre 2026). A relire au debut de chaque session.
   dernier passage.
 - **Un compteur peut etre a zero ou compter les robots** (vues d'articles a zero partout, statistiques de pages
   avec les robots) : verifier qu'un compteur est alimente et filtre avant de le citer comme mesure.
-- **L'inventaire trouve des dettes de droit et de securite** (livres pirates sur le disque et articles qui les
-  nomment, copie de la base hors du pays, tables lisibles sans controle d'acces, dependance touchee par un avis
-  critique) : les mettre dans la section « Urgences » du journal, puis `livre/parties/urgences.md`, et interdire
+- **L'inventaire trouve des dettes de droit et de securite** (contenus sous droits sans licence, copie de donnees
+  dans une autre juridiction, tables lisibles sans controle d'acces, dependance touchee par un avis critique) : les mettre dans la section « Urgences » du journal, puis `livre/parties/urgences.md`, et interdire
   aux chapitres suivants de s'appuyer sur ces contenus.
 - **Une minuterie active n'est pas une source fraiche.** Noter pour chaque moissonneur la date de ses donnees
   d'entree (registres, fichiers telecharges) et pas seulement celle de son dernier passage : une chaine peut
@@ -102,8 +101,8 @@ nuits, decembre 2026). A relire au debut de chaque session.
 - **Les decisions numerotees de plusieurs facons** (D1 par chapitre, questions locales, liste globale de trois
   cents points dans le journal) ont coute a l'etape 19 une relecture par script et trente doublons trouves a la
   main : un seul registre, `connaissances/decisions.csv`, identifiants NN-Qk des l'etape 0.
-- **Les chapitres depassent la cible** : sur la plateforme de danse, les dix-neuf chapitres ont fait de 16 000 a
-  31 000 mots et le livre 1 494 pages, illisible pour un gerant qui a quatre heures par semaine. Deplacer les
+- **Les chapitres depassent la cible** : sur une strategie passee, les dix-neuf chapitres ont fait de 16 000 a
+  31 000 mots et le livre pres de 1 500 pages, illisible pour un gerant qui a quatre heures par semaine. Deplacer les
   releves longs dans `annexes/NN-<slug>.md`, et produire l'edition de direction.
 - **Les tableaux generes depuis un fichier se perimment quand le fichier change** (tableaux de l'arbre du premier
   jour, arbre complete le lendemain) : ecrire sous le tableau la date et la commande qui l'a produit, et dire que
@@ -111,7 +110,7 @@ nuits, decembre 2026). A relire au debut de chaque session.
 - **Une cible chiffree depend des canaux qu'un chapitre suivant peut fermer** (une cible divisee par deux quand
   l'hebergeur des boites et le service d'envoi ont exclu le courriel froid) : ecrire chaque cible avec ses
   hypotheses de canal.
-- **Les rameaux decouverts en route** (34 sur la plateforme de danse) notes dans le journal ne se voient qu'en
+- **Les rameaux decouverts en route** (34 sur une strategie passee) notes dans le journal ne se voient qu'en
   relisant 1 200 lignes : les ajouter a `arbre.csv` des l'etape qui les trouve (`ajoute_a`).
 - **Tirets interdits** : le tiret cadratin et le demi-cadratin arrivent par copie depuis les recherches. Les
   chercher dans tout ce qui est ecrit, pas seulement dans le chapitre.
